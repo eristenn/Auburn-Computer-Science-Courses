@@ -1,0 +1,5 @@
+=== Prompt #1 (initial) ===
+Generate a python code that can perform classification using the fine tuned BERT langauge model
+
+=== Prompt #2 (reprompt after reporting the error) ===
+i wasn you to fix all of the errors found in the code from this report about where you are incorrect.

@@ -1,0 +1,42 @@
+Environment: Python 3.12, torch and transformers installed via pip
+Command: python3 llm.py
+
+--- ERROR OUTPUT ---
+
+Using device: cpu
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/dist-packages/transformers/utils/hub.py", line 438, in cached_files
+    hf_hub_download(
+  File "/usr/local/lib/python3.12/dist-packages/huggingface_hub/utils/_validators.py", line 84, in _inner_fn
+    validate_repo_id(arg_value)
+  File "/usr/local/lib/python3.12/dist-packages/huggingface_hub/utils/_validators.py", line 138, in validate_repo_id
+    raise HFValidationError(
+huggingface_hub.errors.HFValidationError: Repo id must use alphanumeric chars, '-', '_' or '.'. The name cannot start or end with '-' or '.' and the maximum length is 96: './fine_tuned_bert'.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/claude/llm.py", line 28, in <module>
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
+  File "/usr/local/lib/python3.12/dist-packages/transformers/models/auto/tokenization_auto.py", line 777, in from_pretrained
+    config = PreTrainedConfig.from_pretrained(pretrained_model_name_or_path, **kwargs)
+  ...
+OSError: Repo id must use alphanumeric chars, '-', '_' or '.'. The name cannot start or end with '-' or '.' and the maximum length is 96: './fine_tuned_bert'.
+
+--- SUMMARY ---
+
+1. Root cause: The script hardcodes MODEL_PATH = "./fine_tuned_bert", but this
+   directory does not exist in the project folder. No fine-tuned model files
+   (config.json, model.safetensors, tokenizer.json, etc.) were ever generated
+   or provided.
+
+2. Because the path doesn't exist locally, Hugging Face's from_pretrained()
+   falls back to treating it as a Hub repo ID. It fails validation there too
+   (leading '.' and '/' characters aren't allowed in a repo ID), which is why
+   the error surfaces as an HFValidationError/OSError instead of a plain
+   "file not found" error.
+
+3. Note: on a completely bare environment, the script would also raise
+   ModuleNotFoundError: No module named 'torch' first, since the code assumes
+   torch and transformers are already installed and includes no dependency
+   check or install step.
